@@ -522,7 +522,7 @@
       <h3>Your data stays on your device.</h3>
       <p>Nothing you do in Call Forth leaves your device. Your name, sessions and notes are kept only in this browser, on this device. Suzanne can't see them, and they aren't stored anywhere else.</p>
       <p>The only thing she'll see is feedback you choose to send her. She'd love to hear what helped, what confused you, and what you wished it did.</p>
-      <div class="actions" style="margin-top:14px"><button class="btn" onclick="pvFeedback('home')">Send Suzanne feedback</button></div>
+      <div class="actions" style="margin-top:14px"><a class="btn pv-fb" href="#" target="_blank" rel="noopener" onclick="return pvFeedback('home')" style="text-decoration:none">Send Suzanne feedback</a></div>
       <p class="note" style="margin:12px 0 0">To erase everything from this device, open Settings (at the bottom of the Log page) and choose Clear this device.</p>
     </div>
   </section>
@@ -787,7 +787,7 @@
       <div class="pv-only">
         <div class="label" style="margin-top:34px">This device</div>
         <div class="setting"><div><h3>Clear this device</h3><p class="note" style="font-style:normal;margin:4px 0 0">Erase your name, sessions, notes and settings from this browser. Nothing is stored anywhere else.</p></div>
-        <button class="btn ghost" onclick="pvClear()">Clear</button></div>
+        <button class="btn ghost" onclick="pvClear(this)">Clear</button></div>
       </div>
       <div class="label" style="margin-top:34px">What you see</div>
       <p style="margin-top:8px">Numbers motivate some people and weigh on others. Choose what helps you. Everything is still saved either way, so you can switch back any time.</p>
@@ -818,6 +818,8 @@
       <div class="label">Studio hours</div>
       <h1 style="margin:8px 0 12px">When do you make the thing?</h1>
       <p>Pick a regular time. Your calendar reminds you, and one tap opens Call Forth ready to begin.</p>
+      <div class="pv-only wall-label" style="margin:22px 0"><div class="label">Coming with the full app</div><p style="margin:6px 0 0">Calendar reminders need Call Forth's own web address, so they'll arrive when the full app launches. For now, picture it: a regular time on your calendar, and one tap straight into a session.</p></div>
+      <div class="pv-hide">
       <div class="field"><label class="label">Which days</label>
         <div class="days" id="hr-days"></div></div>
       <div class="field"><label class="label" for="hr-time">What time</label>
@@ -838,6 +840,7 @@
       </div>
       <p class="note" style="margin-top:12px">On Google Calendar, the reminder follows your usual notification setting. Set it to "At start of event" if you like.</p>
       <div class="actions" style="margin-top:22px;align-items:center"><button class="btn ghost" onclick="go('settings')">Done</button> <button class="quiet" id="hr-clear" onclick="clearHours()">Remove studio hours</button></div>
+    </div>
     </div>
   </section>
 
@@ -892,7 +895,7 @@
             <button class="q-yes" onclick="anotherTimer()">Yes, another timer</button>
             <button class="q-no" onclick="track('another_timer',{yes:false});go('home')">Not now</button>
           </div>
-          <p class="pv-only" style="margin:22px 0 0"><button onclick="pvFeedback('light')" style="font:inherit;font-family:var(--l);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:inherit;opacity:.8">Tell Suzanne how that went →</button></p>
+          <p class="pv-only" style="margin:22px 0 0"><a class="pv-fb" href="#" target="_blank" rel="noopener" onclick="return pvFeedback('light')" style="font-family:var(--l);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:inherit;opacity:.8;text-decoration:none">Tell Suzanne how that went →</a></p>
         </div>
       </div>
     </div>
@@ -1135,19 +1138,21 @@ function pvLoad(){
   state.loggedToday = state.pvLastLogDay === pvDay(Date.now());
   return true;
 }
-function pvBegin(){ state.name = $('pv-name').value.trim(); pvStartVisit(); }
+function pvBegin(){ window.pvCleared = false; state.name = $('pv-name').value.trim(); pvStartVisit(); }
 function pvStartVisit(){ state.visits = (state.visits || 0) + 1; newVisit(); pvSave(); go('home'); }
+/* Feedback opens as a plain link (the artifact viewer blocks window.open). Returns false only when there's no form yet. */
 function pvFeedback(from){
   track('feedback_opened', { from });
-  if (!FEEDBACK_URL) return openModal('The feedback form is on its way. [Feedback form link to add.]');
-  try { window.open(FEEDBACK_URL, '_blank', 'noopener'); } catch(e) {}
+  if (!FEEDBACK_URL) { openModal('The feedback form is on its way.'); return false; }
+  return true;
 }
-function pvClear(){
-  if (!confirmClear()) return;
-  window.pvCleared = true; try { localStorage.removeItem(PV_KEY); } catch(e) {}
-  location.reload();
+/* Clear this device: a second tap confirms (the artifact viewer blocks confirm()). */
+function pvClear(btn){
+  if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to erase'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Clear'; }, 5000); return; }
+  window.pvCleared = true; try { localStorage.removeItem(PV_KEY); } catch(e) {}   // stays off until they begin again
+  Object.assign(state, { name:'', log:[], visits:0, daysThisMonth:0, seenQuotes:[], lightN:0, resume:null, roundTimes:[], greetHist:[] });
+  delete btn.dataset.armed; btn.textContent = 'Clear'; $('pv-name').value = ''; go('pwelcome');
 }
-function confirmClear(){ return window.confirm ? window.confirm('Erase everything Call Forth has saved in this browser?') : true; }
 /* A missing name reads naturally: "Holymoly, it's you", "Good morning" */
 function withName(s){ return state.name ? s.replace('{n}', state.name) : s.replace("it's {n}", "it's you").replace(/[,:]? ?\{n\}/, ''); }
 const $ = id => document.getElementById(id);
@@ -2255,7 +2260,7 @@ function jump(v){
 if (new URLSearchParams(location.search).has('nopreview')) document.body.classList.add("no-preview"); if (new URLSearchParams(location.search).has("shot")) document.body.classList.add("shot");
 applyLight();
 if (PREVIEW) { document.body.classList.add('pv', 'no-preview'); window.addEventListener('pagehide', pvSave); document.addEventListener('visibilitychange', () => { if (document.hidden) pvSave(); }); }
-if (PREVIEW) { if (pvLoad()) pvStartVisit(); else go('pwelcome'); }
+if (PREVIEW) { document.querySelectorAll('.pv-fb').forEach(a => { if (FEEDBACK_URL) a.href = FEEDBACK_URL; }); if (pvLoad()) pvStartVisit(); else go('pwelcome'); }
 else if (new URLSearchParams(location.search).has('start')) { state.member = true; scheduledOpen(new URLSearchParams(location.search).get('from') || 'calendar'); } else go('signin');
 </script>
 </body>
