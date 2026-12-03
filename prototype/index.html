@@ -392,10 +392,21 @@
   .preview-only select { font: inherit; text-transform: none; letter-spacing: 0; }
   @media (min-width: 761px) { .preview-only { bottom: 16px; } }
   .no-preview .preview-only { display: none !important; }
+  /* Friends preview (window.CF_PREVIEW): no sign-in, full studio, everything kept on the device */
+  body:not(.pv) .pv-only { display: none !important; } body.pv .pv-hide { display: none !important; }
+  .pv-bar { background: var(--charcoal); color: var(--wall); text-align: center; font-family: var(--l); text-transform: uppercase; letter-spacing: .14em; font-size: .64rem; padding: 7px 12px; line-height: 1.5; }
+  body.focus .pv-bar, body.chrome-hidden .pv-bar { display: none; }
+  .pv-note { margin-top: 30px; border: 1px solid var(--stone); background: var(--panel); padding: 22px; text-align: left; }
+  .pv-note h3 { font-family: var(--h); font-size: 1.35rem; margin: 6px 0 8px; }
+  .pv-note p { margin: 0 0 10px; }
+  #s-pwelcome .wrap { max-width: 560px; margin: 0 auto; padding: 8vh 0 40px; }
+  #s-pwelcome h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); margin: 10px 0 14px; }
+  body.dark .pv-bar { background: #262523; color: #EDE9E2; }
 </style>
 </head>
 <body class="chrome-hidden">
 
+<div class="pv-bar pv-only" role="note">Friends preview · Nothing you do here leaves your device</div>
 <header>
   <div class="bar">
     <button class="brand" onclick="go('home')" aria-label="Call Forth, go home">Call Forth <span class="dot"></span></button>
@@ -479,6 +490,17 @@
   </section>
 
   <!-- HOME -->
+  <section class="screen" id="s-pwelcome">
+    <div class="wrap">
+      <div class="brand-big" style="font-family:var(--h);font-weight:900;font-size:1.4rem">Call Forth <span class="dot"></span></div>
+      <div class="label" style="margin-top:30px">Friends preview</div>
+      <h1>Thank you for trying Call Forth.</h1>
+      <p>It's still being built, so some audio and content are placeholders. Every door of the full studio is open to you.</p>
+      <p><strong>Your privacy:</strong> nothing you do here leaves your device. Your name, sessions and notes are kept only in this browser, on this device. Suzanne can't see them, and they aren't stored anywhere else. The only thing she'll see is feedback you choose to send her.</p>
+      <div class="field" style="margin-top:26px"><label class="label" for="pv-name">What should I call you? (optional)</label><input id="pv-name" autocomplete="given-name" onkeydown="if(event.key==='Enter')pvBegin()"></div>
+      <div class="actions" style="margin-top:18px"><button class="btn" onclick="pvBegin()">Begin</button></div>
+    </div>
+  </section>
   <section class="screen" id="s-home">
     <div class="hello">
       <div class="label" id="hello-name">Good afternoon, Maya</div>
@@ -495,6 +517,14 @@
     <div class="blocks" id="blocks"></div>
     <p style="margin-top:20px" id="ready-wrap"><button class="quiet ready" onclick="straightToMaking()"><span id="ready-line">I feel pretty good today.</span> <span style="white-space:nowrap;display:inline-flex;align-items:center;gap:8px">Straight to making <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></p>
     <div class="shape" id="shape" style="display:none"></div>
+    <div class="pv-note pv-only">
+      <div class="label">Friends preview</div>
+      <h3>Your data stays on your device.</h3>
+      <p>Nothing you do in Call Forth leaves your device. Your name, sessions and notes are kept only in this browser, on this device. Suzanne can't see them, and they aren't stored anywhere else.</p>
+      <p>The only thing she'll see is feedback you choose to send her. She'd love to hear what helped, what confused you, and what you wished it did.</p>
+      <div class="actions" style="margin-top:14px"><button class="btn" onclick="pvFeedback('home')">Send Suzanne feedback</button></div>
+      <p class="note" style="margin:12px 0 0">To erase everything from this device, open Settings (at the bottom of the Log page) and choose Clear this device.</p>
+    </div>
   </section>
 
   <!-- SESSION -->
@@ -719,13 +749,14 @@
         <tr><td>Logging</td><td>After each session</td><td>Your choice: log, or let sessions save on their own</td></tr>
       </table>
       <p class="note" style="margin-top:14px">Everyone gets the breathing circle (and Breathe again), the three-step clearing before your move, the Daily light, Pick up where you left off, and a silent mode in Settings.</p>
-      <div class="wall-label">
+      <div class="pv-only wall-label"><div class="label">Friends preview</div><p style="margin:6px 0 0">Every door of the full studio is open to you, free, while Call Forth is being built.</p></div>
+      <div class="wall-label pv-hide">
         <div class="label">Founding member</div>
         <div class="price">$27 <span style="font-size:1.1rem;font-family:var(--b)">once</span></div>
         <p>Lifetime access for the first [100] members. Then $47.</p>
       </div>
-      <button class="btn" id="upgrade-btn" onclick="upgrade()">Open the full studio</button>
-      <p class="note" style="margin-top:12px">[Payment to be connected in AI Studio.]</p>
+      <button class="btn pv-hide" id="upgrade-btn" onclick="upgrade()">Open the full studio</button>
+      <p class="note pv-hide" style="margin-top:12px">[Payment to be connected in AI Studio.]</p>
       <div class="bridge consult-panel">
           <div class="label">When you're ready</div>
           <h3>Want to talk through the project itself?</h3>
@@ -752,6 +783,11 @@
       <div class="setting">
         <div><h3>Notes on creative practice</h3><p class="note" style="font-style:normal;margin:4px 0 0">Occasional emails. Sign-in links and studio-hour reminders come either way.</p></div>
         <button class="switch" role="switch" id="sw-optin" onclick="setPref('emailOptIn', !state.emailOptIn)"><span></span></button>
+      </div>
+      <div class="pv-only">
+        <div class="label" style="margin-top:34px">This device</div>
+        <div class="setting"><div><h3>Clear this device</h3><p class="note" style="font-style:normal;margin:4px 0 0">Erase your name, sessions, notes and settings from this browser. Nothing is stored anywhere else.</p></div>
+        <button class="btn ghost" onclick="pvClear()">Clear</button></div>
       </div>
       <div class="label" style="margin-top:34px">What you see</div>
       <p style="margin-top:8px">Numbers motivate some people and weigh on others. Choose what helps you. Everything is still saved either way, so you can switch back any time.</p>
@@ -856,6 +892,7 @@
             <button class="q-yes" onclick="anotherTimer()">Yes, another timer</button>
             <button class="q-no" onclick="track('another_timer',{yes:false});go('home')">Not now</button>
           </div>
+          <p class="pv-only" style="margin:22px 0 0"><button onclick="pvFeedback('light')" style="font:inherit;font-family:var(--l);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:inherit;opacity:.8">Tell Suzanne how that went →</button></p>
         </div>
       </div>
     </div>
@@ -1072,16 +1109,58 @@ const state = { daysThisMonth: 11, timerView:'bar', hours:{days:[], time:'09:00'
     { when:'Two weeks ago', block:'teeth', mins:5, breath:'vagal', tried:'move', felt:'not', what:'Stared at it. Wrote one line.' },
   ]};
 
+/* ===== Friends preview =====
+   A page that sets window.CF_PREVIEW = true (and window.CF_FEEDBACK_URL) before this script becomes the friends preview:
+   no sign-in or registration, the full studio open, no payment, consult or Help shape card, and everything saved only
+   in this browser (localStorage). Nothing is sent anywhere: track() only records events in memory. */
+const PREVIEW = !!window.CF_PREVIEW, FEEDBACK_URL = window.CF_FEEDBACK_URL || '', PV_KEY = 'callforth-friends-preview-v1';
+const PV_KEYS = ['name','visits','log','len','sound','soundOn','askLog','showNumbers','showHistory','timerView','seenQuotes','lightN','hours','hoursOffered','daysThisMonth','pvMonth','pvLastLogDay','resume','roundTimes','greetHist','lastViz','qIndex','readyIndex','lastRoundLine','lastMins'];
+if (PREVIEW) Object.assign(state, { name:'', log:[], visits:0, daysThisMonth:0, disciplines:[], customTags:[], practiced:'', member:true, consultMonth:'never', shape:{ done:true, dismissed:0, next:1e9, a:{} } });
+function pvDay(ts){ const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+function pvWhen(at){
+  const d = new Date(at), now = new Date(), day = 864e5, start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(now) - start(d)) / day), wd = d.toLocaleDateString('en-US', { weekday:'long' });
+  if (diff <= 0) return 'Today'; if (diff === 1) return 'Yesterday'; if (diff < 7) return wd; if (diff < 14) return 'Last ' + wd;
+  if (diff < 35) return Math.floor(diff / 7) + ' weeks ago'; return d.toLocaleDateString('en-US', { month:'long', day:'numeric' });
+}
+function pvSave(){ if (!PREVIEW || window.pvCleared) return; try { const o = {}; PV_KEYS.forEach(k => { if (state[k] !== undefined) o[k] = state[k]; }); localStorage.setItem(PV_KEY, JSON.stringify(o)); } catch(e) {} }
+function pvLoad(){
+  if (!PREVIEW) return false;
+  let o = null; try { o = JSON.parse(localStorage.getItem(PV_KEY) || 'null'); } catch(e) {}
+  if (!o) return false;
+  Object.assign(state, o); state.member = true;
+  (state.log || []).forEach(e => { if (e.at) e.when = pvWhen(e.at); });
+  const month = new Date().getFullYear() + '-' + new Date().getMonth();
+  if (state.pvMonth !== month) { state.daysThisMonth = 0; state.pvMonth = month; }
+  state.loggedToday = state.pvLastLogDay === pvDay(Date.now());
+  return true;
+}
+function pvBegin(){ state.name = $('pv-name').value.trim(); pvStartVisit(); }
+function pvStartVisit(){ state.visits = (state.visits || 0) + 1; newVisit(); pvSave(); go('home'); }
+function pvFeedback(from){
+  track('feedback_opened', { from });
+  if (!FEEDBACK_URL) return openModal('The feedback form is on its way. [Feedback form link to add.]');
+  try { window.open(FEEDBACK_URL, '_blank', 'noopener'); } catch(e) {}
+}
+function pvClear(){
+  if (!confirmClear()) return;
+  window.pvCleared = true; try { localStorage.removeItem(PV_KEY); } catch(e) {}
+  location.reload();
+}
+function confirmClear(){ return window.confirm ? window.confirm('Erase everything Call Forth has saved in this browser?') : true; }
+/* A missing name reads naturally: "Holymoly, it's you", "Good morning" */
+function withName(s){ return state.name ? s.replace('{n}', state.name) : s.replace("it's {n}", "it's you").replace(/[,:]? ?\{n\}/, ''); }
 const $ = id => document.getElementById(id);
 const READY = { id:'ready', q:'Nothing in the way', breath:'box', move:'' };
 const blockById = id => id === 'ready' ? READY : BLOCKS.find(b => b.id === id);
 
 function go(name){
+  if (PREVIEW) setTimeout(pvSave, 0);
   if (['studio','suz','log','home'].includes(name)) track('screen_viewed',{screen: name==='suz'?'about':name});
   stopTimers();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   $('s-'+name).classList.add('on');
-  document.body.classList.toggle('chrome-hidden', ['signin','register','quote'].includes(name));
+  document.body.classList.toggle('chrome-hidden', ['signin','register','quote','pwelcome'].includes(name));
   document.body.classList.toggle('focus', name === 'session'); keepAwake(name === 'session'); if (name !== 'session') document.body.classList.remove('barview');
   if (name !== 'session') cancelCountdown();
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === name));
@@ -1248,7 +1327,7 @@ function reenter(r){ state.block = r.block; state.breath = r.breath; state.tried
 function renderBlocks(){
   if (!state.greeting) newVisit(true);
   renderEcho();
-  $('hello-name').textContent = state.greeting.replace('{n}', state.name);
+  $('hello-name').textContent = withName(state.greeting);
   $('home-q').textContent = state.question;
   const resuming = resumeActive();
   $('resume').style.display = resuming ? 'block' : 'none';
@@ -1587,7 +1666,7 @@ function roundLine(){
   const lines = ROUND_LINES[Math.min(n, 4)]; const opts = lines.filter(l => l !== state.lastRoundLine);
   const line = (opts.length ? opts : lines)[Math.floor(Math.random() * (opts.length ? opts.length : lines.length))];
   state.lastRoundLine = line; state.roundShown = n + ':' + (state.roundTimes||[]).length; track('round_line', { round: n });
-  return line.replace('{n}', state.name);
+  return withName(line);
 }
 function anotherTimer(){
   track('another_timer',{yes:true});
@@ -1602,7 +1681,7 @@ const FIRST_QUOTE = QUOTES.find(x => x.by === 'Ralph Waldo Emerson' && x.q.start
 function pickQuote(){
   state.seenQuotes = state.seenQuotes || [];
   if (state.firstEver && FIRST_QUOTE && !(state.seenQuotes||[]).includes(FIRST_QUOTE.id)) return FIRST_QUOTE;
-  const seen = new Set(state.seenQuotes || (state.seenQuotes = [])), tag = state.block && state.block !== 'ready' ? state.block : 'any';
+  const seen = new Set(state.seenQuotes || (state.seenQuotes = [])), blk = state.block || state.lastBlock, tag = blk && blk !== 'ready' ? blk : 'any';
   const rand = a => a[Math.floor(Math.random() * a.length)];
   let pool = QUOTES.filter(x => x.b.includes(tag) && !seen.has(x.id));          // unseen, for today's block
   if (!pool.length) pool = QUOTES.filter(x => !seen.has(x.id));                // block used up: any unseen quote
@@ -1623,7 +1702,7 @@ function renderQuote(offset){
   Object.assign($('quote-by').style, { textAlign: th.align });
   $('quote-foot').style.textAlign = th.align; document.querySelector('.quote-actions').style.justifyContent = th.align === 'center' ? 'center' : 'flex-start';
   const box = $('quote-box'); box.style.animation='none'; void box.offsetWidth; box.style.animation='';
-  track('quote_shown',{quote: qq.id, block: state.block || null, theme: th.art}); state.firstEver = false;
+  track('quote_shown',{quote: qq.id, block: state.block || state.lastBlock || null, theme: th.art}); state.firstEver = false;
 }
 
 /* breathing */
@@ -2024,7 +2103,8 @@ function saveLog(felt, auto){
   if (!auto) track('log_saved',{wrote_note: $('log-text').value.trim().length > 0, felt: state.felt, breath: state.breath, tried: state.tried});  /* never the text itself */
   const mins = state.lastMins || Math.max(1, Math.round((state.len*60 - state.left)/60)) || state.len;
   state.firstEver = state.log.length === 0; if (!state.loggedToday) { state.daysThisMonth++; state.loggedToday = true; }
-  state.log.unshift({ when:'Today', block:state.block, mins, breath:state.breath, tried:state.tried, felt:state.felt, what: $('log-text').value.trim() || 'Showed up. Counts.' });
+  if (PREVIEW) state.pvLastLogDay = pvDay(Date.now());
+  state.log.unshift({ when:'Today', at: Date.now(), block:state.block, mins, breath:state.breath, tried:state.tried, felt:state.felt, what: $('log-text').value.trim() || 'Showed up. Counts.' });
   state.lastBlock = state.block; state.block = null; go('quote');
 }
 function skipLog(){ track('log_skipped',{}); state.lastBlock = state.block; state.block = null; go('quote'); }
@@ -2063,7 +2143,7 @@ function renderLog(keepHeadline){
   if (keepHeadline === true) return renderLogBody();
 
   let hi; do { hi = Math.floor(Math.random()*LOG_HEADLINES.length); } while (hi === state.logH);
-  state.logH = hi; $('log-h').textContent = LOG_HEADLINES[hi].replace('{n}', state.name);
+  state.logH = hi; $('log-h').textContent = withName(LOG_HEADLINES[hi]);
   if (!state.showHistory) $('log-h').textContent = 'Your log, resting.';
   const list = state.member ? state.log : state.log.slice(0,3);
   $('entries').innerHTML = list.map(e => `<div class="entry"><div class="label when">${e.when} · ${blockById(e.block).q}${state.showNumbers?' · '+e.mins+' min':''}</div><div class="what">${e.what}</div></div>`).join('')
@@ -2097,7 +2177,7 @@ function renderLogBody(){
       <div class="label">When you felt "${blockById(f).q}"</div>
       ${state.showNumbers ? `<p style="margin:10px 0 4px">You've been here ${w.all.length} times${w.good.length ? `, and ${w.good.length} of them helped` : ''}.</p>` : '<p style="margin:10px 0 4px">You\'ve been here before, and you got through it.</p>'}
       ${w.breath ? `<p style="margin:0 0 4px">What helped most: <b>${BREATHS[w.breath[0]].name}</b>${w.tried ? `, then <b>${TRIED[w.tried[0]]}</b>` : ''}.</p>` : ''}
-      <button class="btn" style="margin-top:10px" onclick="startSession('${f}')">Start a session with this block</button></div>`;
+      <button class="btn" style="margin-top:10px" onclick="${w.breath ? `track('used_what_worked',{breath:'${w.breath[0]}'});` : ''}startSession('${f}')">Start a session with this block</button></div>`;
   } else $('worked').innerHTML = '';
   let list = state.member ? state.log : state.log.slice(0,3);
   if (f) list = list.filter(e => e.block === f);
@@ -2174,7 +2254,9 @@ function jump(v){
 }
 if (new URLSearchParams(location.search).has('nopreview')) document.body.classList.add("no-preview"); if (new URLSearchParams(location.search).has("shot")) document.body.classList.add("shot");
 applyLight();
-if (new URLSearchParams(location.search).has('start')) { state.member = true; scheduledOpen(new URLSearchParams(location.search).get('from') || 'calendar'); } else go('signin');
+if (PREVIEW) { document.body.classList.add('pv', 'no-preview'); window.addEventListener('pagehide', pvSave); document.addEventListener('visibilitychange', () => { if (document.hidden) pvSave(); }); }
+if (PREVIEW) { if (pvLoad()) pvStartVisit(); else go('pwelcome'); }
+else if (new URLSearchParams(location.search).has('start')) { state.member = true; scheduledOpen(new URLSearchParams(location.search).get('from') || 'calendar'); } else go('signin');
 </script>
 </body>
 </html>
